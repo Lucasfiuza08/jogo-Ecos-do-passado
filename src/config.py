@@ -1,6 +1,6 @@
 # Configurações centrais do jogo (tela, cores e caminhos de arquivos).
 LARGURA_TELA = 960
-ALTURA_TELA  = 540
+ALTURA_TELA  = 570
 FPS          = 60
 TITULO_JOGO  = "Ecos do Passado"
  
@@ -15,7 +15,7 @@ CARTA_LARGURA = 120
 CARTA_ALTURA  = 120
 CARTA_MARGEM  = 18
  
-TEMPO_FASE_SEGUNDOS = 150
+TEMPO_FASE_SEGUNDOS = 220
 PENALIDADE_ERRO     = 10
 TEMPO_DICA_INICIAL  = 3
  

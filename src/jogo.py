@@ -23,6 +23,8 @@ from src.telas import (
     tela_derrota,
     tela_inserir_nome,
     tela_ranking,
+    tela_selecao_fase,
+    tela_detalhes_fase,
 )
 from src.cartas import Tabuleiro
 from src.fases import obter_fase, FASES
@@ -149,41 +151,59 @@ def executar_jogo():
     tela    = pygame.display.set_mode((LARGURA_TELA, ALTURA_TELA))
     pygame.display.set_caption(TITULO_JOGO)
     relogio = pygame.time.Clock()
- 
-    fase_atual = 0
- 
+
     while True:
         escolha = tela_menu(tela, relogio)
- 
+
         if escolha == "sair":
             break
         elif escolha == "ranking":
             tela_ranking(tela, relogio)
             continue
- 
-        resultado = rodar_fase(tela, relogio, fase_atual)
- 
-        if resultado["resultado"] == "vitoria":
-            nome = tela_inserir_nome(tela, relogio)
-            salvar_entrada(nome, resultado["tempo_gasto"], resultado["erros"], fase_atual + 1)
-            proxima = tela_vitoria(tela, relogio, nome, resultado["tempo_gasto"], resultado["erros"], fase_atual, len(FASES))
-            if proxima == "proxima":
-                fase_atual = min(fase_atual + 1, len(FASES) - 1)
-            elif proxima == "ranking":
-                tela_ranking(tela, relogio)
-            elif proxima == "sair":
-                break
- 
-        elif resultado["resultado"] == "derrota":
-            decisao = tela_derrota(tela, relogio)
-            if decisao == "sair":
-                break
- 
-        elif resultado["resultado"] == "sair":
-            continue
- 
+
+        selecionando_fase = True
+        while selecionando_fase:
+            fase_atual = tela_selecao_fase(tela, relogio)
+
+            if fase_atual == "voltar":
+                selecionando_fase = False
+                continue
+
+            detalhes_ativos = True
+            while detalhes_ativos:
+                acao = tela_detalhes_fase(tela, relogio, fase_atual)
+
+                if acao == "voltar":
+                    detalhes_ativos = False
+
+                elif acao == "ranking":
+                    tela_ranking(tela, relogio)
+
+                elif acao == "jogar":
+                    resultado = rodar_fase(tela, relogio, fase_atual)
+
+                    if resultado["resultado"] == "vitoria":
+                        nome = tela_inserir_nome(tela, relogio)
+                        salvar_entrada(nome, resultado["tempo_gasto"], resultado["erros"], fase_atual + 1)
+                        proxima = tela_vitoria(tela, relogio, nome, resultado["tempo_gasto"], resultado["erros"], fase_atual, len(FASES))
+                        
+                        if proxima == "proxima":
+                            fase_atual = min(fase_atual + 1, len(FASES) - 1)
+                        elif proxima == "ranking":
+                            tela_ranking(tela, relogio)
+                            detalhes_ativos = False
+                        elif proxima == "sair":
+                            detalhes_ativos = False
+
+                    elif resultado["resultado"] == "derrota":
+                        decisao = tela_derrota(tela, relogio)
+                        if decisao == "sair":
+                            detalhes_ativos = False
+
+                    elif resultado["resultado"] == "sair":
+                        detalhes_ativos = False
+
     pygame.quit()
- 
  
 def tela_introducao(tela, relogio, numero_fase):
     """
@@ -191,104 +211,52 @@ def tela_introducao(tela, relogio, numero_fase):
     ENTER ou clique avança a página. Na última página começa o jogo.
     """
     import pygame
- 
-    historias = [
-        {
-            "titulo": "Caso 01 — A Mansão Blackwood",
-            "paginas": [
-                [
-                    "Era uma noite de tempestade quando Lord Blackwood",
-                    "foi encontrado morto em sua poltrona.",
-                    "",
-                    "O chá estava frio sobre a mesa.",
-                    "O relógio da sala havia parado às 21h47.",
-                    "",
-                    "Ninguém ouviu nada. Ninguém viu nada.",
-                    "Ou pelo menos... é o que dizem.",
-                ],
-                [
-                    "Cinco pessoas estavam na mansão naquela noite:",
-                    "",
-                    "Mordecai, o mordomo de longa data,",
-                    "com acesso a todos os cômodos da casa.",
-                    "",
-                    "Lady Ashford, sobrinha do lord,",
-                    "que aguardava ansiosamente a leitura do testamento.",
-                    "",
-                    "O Coronel Hargrove, velho amigo da família,",
-                    "que foi visto saindo ao jardim após o jantar.",
-                ],
-                [
-                    "Dr. Pemberton, o médico particular do lord,",
-                    "que trouxe um frasco de morfina naquela tarde.",
-                    "",
-                    "E uma carta anônima encontrada na lareira,",
-                    "parcialmente queimada — alguém estava",
-                    "sendo chanteado há meses.",
-                    "",
-                    "A herança de £50.000 dá motivo a todos.",
-                    "Mas apenas um agiu.",
-                ],
-                [
-                    "Sua missão: encontrar os pares de evidências",
-                    "que revelam o que aconteceu naquela noite.",
-                    "",
-                    "Combine cada suspeito com seu segredo,",
-                    "cada arma com seu local, cada motivo",
-                    "com sua prova.",
-                    "",
-                    "Você terá alguns segundos para memorizar",
-                    "as cartas antes de começar.",
-                    "",
-                    "Boa sorte, detetive.",
-                ],
-            ]
-        },
-    ]
- 
-    dados   = historias[min(numero_fase, len(historias) - 1)]
-    paginas = dados["paginas"]
+    from src.fases import obter_fase
+
+    dados_fase = obter_fase(numero_fase)
+    introducao = dados_fase["introducao"]
+    paginas = introducao["paginas"]
     pagina_atual = 0
- 
+
     fonte_titulo = pygame.font.SysFont("serif", 24, bold=True)
     fonte_texto  = pygame.font.SysFont("serif", 17)
     fonte_dica   = pygame.font.SysFont("serif", 14)
- 
+
     while True:
         relogio.tick(FPS)
         tela.fill((74, 4, 12))
- 
+
         margem_x  = 100
         margem_y  = 55
         largura_q = LARGURA_TELA - margem_x * 2
         altura_q  = ALTURA_TELA  - margem_y * 2
- 
+
         pygame.draw.rect(tela, (42, 2, 8),       (margem_x, margem_y, largura_q, altura_q), border_radius=10)
         pygame.draw.rect(tela, (212, 175, 55),   (margem_x, margem_y, largura_q, altura_q), width=2, border_radius=10)
- 
-        surf_titulo = fonte_titulo.render(dados["titulo"], True, (212, 175, 55))
+
+        surf_titulo = fonte_titulo.render(introducao["titulo"], True, (212, 175, 55))
         tela.blit(surf_titulo, (LARGURA_TELA // 2 - surf_titulo.get_width() // 2, margem_y + 22))
- 
+
         pygame.draw.line(tela, (212, 175, 55),
                          (margem_x + 20, margem_y + 58),
                          (margem_x + largura_q - 20, margem_y + 58), 1)
- 
+
         linhas = paginas[pagina_atual]
         for i, linha in enumerate(linhas):
             surf = fonte_texto.render(linha, True, (230, 220, 200))
             tela.blit(surf, (LARGURA_TELA // 2 - surf.get_width() // 2, margem_y + 75 + i * 28))
- 
+
         eh_ultima = pagina_atual == len(paginas) - 1
         if eh_ultima:
             msg_rodape = "Pressione ENTER ou clique para começar"
         else:
             msg_rodape = f"ENTER ou clique para continuar  ({pagina_atual + 1}/{len(paginas)})"
- 
+
         surf_dica = fonte_dica.render(msg_rodape, True, (150, 140, 120))
         tela.blit(surf_dica, (LARGURA_TELA // 2 - surf_dica.get_width() // 2, margem_y + altura_q - 30))
- 
+
         pygame.display.flip()
- 
+
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 pygame.quit()

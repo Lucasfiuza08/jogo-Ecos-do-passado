@@ -353,3 +353,86 @@ def tela_ranking(tela, relogio):
             if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                 if btn.collidepoint(evento.pos):
                     return "menu"
+def tela_selecao_fase(tela, relogio):
+    import pygame
+    from src.config import LARGURA_TELA, ALTURA_TELA, FPS
+    from src.fases import FASES
+    
+    fonte_titulo = pygame.font.SysFont("serif", 36, bold=True)
+    fonte_opcao  = pygame.font.SysFont("serif", 24)
+    
+    selecionado = 0
+    opcoes = [fase["nome"] for fase in FASES] + ["Voltar ao Menu"]
+    
+    while True:
+        relogio.tick(FPS)
+        tela.fill((74, 4, 12))
+        
+        titulo = fonte_titulo.render("SELECIONE O CASO", True, (212, 175, 55))
+        tela.blit(titulo, (LARGURA_TELA // 2 - titulo.get_width() // 2, 80))
+        
+        for i, opcao in enumerate(opcoes):
+            cor = (255, 255, 255) if i == selecionado else (150, 140, 120)
+            txt = f"> {opcao} <" if i == selecionado else opcao
+            surf = fonte_opcao.render(txt, True, cor)
+            tela.blit(surf, (LARGURA_TELA // 2 - surf.get_width() // 2, 200 + i * 50))
+        
+        pygame.display.flip()
+        
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                pygame.quit()
+                exit()
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_UP:
+                    selecionado = (selecionado - 1) % len(opcoes)
+                elif evento.key == pygame.K_DOWN:
+                    selecionado = (selecionado + 1) % len(opcoes)
+                elif evento.key == pygame.K_RETURN:
+                    if selecionado == len(opcoes) - 1:
+                        return "voltar"
+                    return selecionado
+
+def tela_detalhes_fase(tela, relogio, numero_fase):
+    import pygame
+    from src.config import LARGURA_TELA, ALTURA_TELA, FPS
+    from src.fases import FASES
+    
+    fonte_titulo = pygame.font.SysFont("serif", 28, bold=True)
+    fonte_opcao  = pygame.font.SysFont("serif", 24)
+    
+    nome_fase = FASES[numero_fase]["nome"]
+    selecionado = 0
+    opcoes = ["Jogar Fase", "Ver Ranking", "Voltar"]
+    
+    while True:
+        relogio.tick(FPS)
+        tela.fill((74, 4, 12))
+        
+        titulo = fonte_titulo.render(nome_fase, True, (212, 175, 55))
+        tela.blit(titulo, (LARGURA_TELA // 2 - titulo.get_width() // 2, 80))
+        
+        for i, opcao in enumerate(opcoes):
+            cor = (255, 255, 255) if i == selecionado else (150, 140, 120)
+            txt = f"> {opcao} <" if i == selecionado else opcao
+            surf = fonte_opcao.render(txt, True, cor)
+            tela.blit(surf, (LARGURA_TELA // 2 - surf.get_width() // 2, 200 + i * 50))
+        
+        pygame.display.flip()
+        
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                pygame.quit()
+                exit()
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_UP:
+                    selecionado = (selecionado - 1) % len(opcoes)
+                elif evento.key == pygame.K_DOWN:
+                    selecionado = (selecionado + 1) % len(opcoes)
+                elif evento.key == pygame.K_RETURN:
+                    if selecionado == 0:
+                        return "jogar"
+                    elif selecionado == 1:
+                        return "ranking"
+                    elif selecionado == 2:
+                        return "voltar"
