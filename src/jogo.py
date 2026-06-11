@@ -270,4 +270,5 @@ def tela_introducao(tela, relogio, numero_fase):
                 if eh_ultima:
                     return
                 else:
-                    pagina_atual += 1
+                    pagina_atual += 1 
+                    teste de dados
