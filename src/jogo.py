@@ -271,4 +271,3 @@ def tela_introducao(tela, relogio, numero_fase):
                     return
                 else:
                     pagina_atual += 1 
-                    teste de dados
