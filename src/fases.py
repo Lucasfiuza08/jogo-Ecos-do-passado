@@ -49,8 +49,8 @@ FASE_1 = {
                 "as cartas antes de começar.",
                 "",
                 "Boa sorte, detetive.",
-            ],
-        ],
+            ]
+        ]
     },
     "pares": [
         {"id_par": 1, "carta_a": "Mordecai\n(mordomo)",    "carta_b": "Veneno no chá",          "narrativa": "Mordecai envenenou o chá às 21h..."},
@@ -61,7 +61,7 @@ FASE_1 = {
         {"id_par": 6, "carta_a": "Relógio parado\n(21:47)","carta_b": "Hora do crime",           "narrativa": "O relógio quebrado marcou o exato momento do assassinato..."},
         {"id_par": 7, "carta_a": "Impressões\ndigitais",   "carta_b": "Salão de jantar",         "narrativa": "Digitais desconhecidas foram encontradas no candelabro..."},
         {"id_par": 8, "carta_a": "Herança de\n£50.000",    "carta_b": "Motivo principal",        "narrativa": "A enorme herança explica por que tantos tinham razão para agir..."},
-    ],
+    ]
 }
 
 FASE_2 = {
@@ -114,8 +114,8 @@ FASE_2 = {
                 "as cartas antes de começar.",
                 "",
                 "Boa sorte, detetive.",
-            ],
-        ],
+            ]
+        ]
     },
     "pares": [
         {"id_par": 1, "carta_a": "Viktor Morel\n(passageiro)", "carta_b": "Punhal de prata",        "narrativa": "O punhal pertencia a Viktor — suas iniciais estavam gravadas no cabo..."},
@@ -126,74 +126,10 @@ FASE_2 = {
         {"id_par": 6, "carta_a": "Janela aberta\n(vagão 3)",   "carta_b": "Fuga pelo trilho",       "narrativa": "A janela forçada sugere que alguém escapou enquanto o trem corria..."},
         {"id_par": 7, "carta_a": "Mala sem etiqueta",          "carta_b": "Identidade falsa",       "narrativa": "A mala não tinha identificação — a vítima viajava com nome falso..."},
         {"id_par": 8, "carta_a": "Contrato secreto",           "carta_b": "Negócio inacabado",      "narrativa": "Um contrato inacabado revelou que a vítima devia uma fortuna a alguém a bordo..."},
-    ],
+    ]
 }
 
-FASE_3 = {
-    "nome": "Caso 03 — As Névoas de Whitechapel",
-    "tempo": 260,
-    "introducao": {
-        "titulo": "Caso 03 — As Névoas de Whitechapel",
-        "paginas": [
-            [
-                "Londres, outono de 1888.",
-                "A névoa do Tâmisa engolia as ruelas de Whitechapel",
-                "quando o quinto corpo foi encontrado ao amanhecer.",
-                "",
-                "Uma faca. Nenhuma testemunha.",
-                "E uma carta enviada à Scotland Yard —",
-                "assinada com um nome que Londres nunca esqueceria.",
-            ],
-            [
-                "Quatro suspeitos viviam à sombra do bairro:",
-                "",
-                "Dr. Montague Druitt, cirurgião sem clínica,",
-                "visto lavando as mãos no poço da Rua Buck.",
-                "",
-                "Aaron Kosminski, barbeiro polonês,",
-                "que desapareceu nas noites dos crimes.",
-                "",
-                "Sir William Gull, médico da família real,",
-                "com acesso irrestrito às carruagens da Coroa.",
-            ],
-            [
-                "James Maybrick, comerciante de Liverpool,",
-                "cujo diário revelou segredos perturbadores.",
-                "",
-                "Uma faca cirúrgica encontrada no beco,",
-                "ainda com traços de sangue no cabo.",
-                "",
-                "E uma carta escrita em tinta vermelha —",
-                "O remetente se chamava Jack.",
-            ],
-            [
-                "Whitechapel guarda seus segredos nas pedras.",
-                "Mas as evidências não mentem.",
-                "",
-                "Combine cada suspeito com seu segredo,",
-                "cada arma com seu local, cada motivo",
-                "com sua prova.",
-                "",
-                "Você terá alguns segundos para memorizar",
-                "as cartas antes de começar.",
-                "",
-                "Encontre Jack, detetive.",
-            ],
-        ],
-    },
-    "pares": [
-        {"id_par": 1, "carta_a": "Dr. Druitt",           "carta_b": "Poço da\nRua Buck",       "narrativa": "Druitt foi visto lavando as mãos no poço horas após o crime..."},
-        {"id_par": 2, "carta_a": "Aaron Kosminski",      "carta_b": "Navalha\nde barbeiro",    "narrativa": "A navalha de Kosminski desapareceu na noite do quinto assassinato..."},
-        {"id_par": 3, "carta_a": "Sir William Gull",     "carta_b": "Carruagem\nreal",         "narrativa": "Uma carruagem sem brasão foi vista nas ruelas nas madrugadas dos crimes..."},
-        {"id_par": 4, "carta_a": "James Maybrick",       "carta_b": "Diário\nmaldito",         "narrativa": "O diário de Maybrick descrevia cada crime com detalhes que nunca foram publicados..."},
-        {"id_par": 5, "carta_a": "Carta\n'Dear Boss'",   "carta_b": "Tinta vermelha",          "narrativa": "A carta enviada à Scotland Yard foi escrita com o que pareciam ser sangue e tinta misturados..."},
-        {"id_par": 6, "carta_a": "Faca cirúrgica",       "carta_b": "Beco de\nMiller's Court", "narrativa": "A faca encontrada no beco exigia conhecimento anatômico para ser usada daquela forma..."},
-        {"id_par": 7, "carta_a": "Rim preservado",       "carta_b": "Pacote\npelos correios",  "narrativa": "Um rim humano foi enviado pelo correio a um investigador — com um bilhete zombando da polícia..."},
-        {"id_par": 8, "carta_a": "Inscrição\nno beco",   "carta_b": "Pista\napagada",          "narrativa": "Uma inscrição na parede foi apagada por ordem do comissário antes de ser fotografada..."},
-    ],
-}
-
-FASES = [FASE_1, FASE_2, FASE_3]
+FASES = [FASE_1, FASE_2]
 
 
 def obter_fase(numero):

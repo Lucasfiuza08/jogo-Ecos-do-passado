@@ -61,4 +61,3 @@ def carregar_fundo(nome_arquivo, largura, altura):
         print(f"[sprites] Erro ao carregar fundo '{nome_arquivo}': {e}")
         return None
 
-
