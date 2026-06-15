@@ -1,5 +1,5 @@
 import pygame
- 
+
 from src.config import (
     LARGURA_TELA,
     ALTURA_TELA,
@@ -28,30 +28,30 @@ from src.telas import (
 )
 from src.cartas import Tabuleiro
 from src.fases import obter_fase, FASES
- 
- 
+
+
 def rodar_fase(tela, relogio, numero_fase):
     """Executa uma fase completa do jogo de memória."""
     dados_fase = obter_fase(numero_fase)
- 
+
     fonte_carta = pygame.font.SysFont("serif", 13)
     fonte_hud   = pygame.font.SysFont("serif", 20)
     fonte_narr  = pygame.font.SysFont("serif", 14)
- 
+
     tela_introducao(tela, relogio, numero_fase)
     tabuleiro      = Tabuleiro(dados_fase)
     tempo_restante = float(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS))
     erros          = 0
     narrativas     = []
- 
+
     dica_ativa = True
     timer_dica = 0.0
     tabuleiro.revelar_todas()
- 
+
     rodando = True
     while rodando:
         dt = relogio.tick(FPS) / 1000.0
- 
+
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 pygame.quit()
@@ -70,7 +70,7 @@ def rodar_fase(tela, relogio, numero_fase):
                         _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
                         tempo_gasto = int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS) - tempo_restante)
                         return {"resultado": "vitoria", "tempo_gasto": tempo_gasto, "erros": erros}
- 
+
         if dica_ativa:
             timer_dica += dt
             if timer_dica >= TEMPO_DICA_INICIAL:
@@ -81,51 +81,51 @@ def rodar_fase(tela, relogio, numero_fase):
             tabuleiro.atualizar(dt, 1.0)
             if tempo_restante <= 0:
                 return {"resultado": "derrota", "tempo_gasto": int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS)), "erros": erros}
- 
+
         tela.fill((74, 4, 12))
         _desenhar_hud(tela, fonte_hud, dados_fase["nome"], tempo_restante, erros, dica_ativa)
         tabuleiro.desenhar(tela, fonte_carta)
         _desenhar_narrativa(tela, fonte_narr, narrativas)
         pygame.display.flip()
- 
+
     return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
- 
- 
+
+
 def _adicionar_narrativa(tabuleiro, pares, narrativas):
     ids_combinados = {c.id_par for c in tabuleiro.cartas if c.combinada}
     for par in pares:
         if par["id_par"] in ids_combinados and par["narrativa"] not in narrativas:
             narrativas.append(par["narrativa"])
- 
- 
+
+
 def _desenhar_hud(tela, fonte, nome_fase, tempo_restante, erros, dica_ativa):
     pygame.draw.rect(tela, (42, 2, 8), (0, 0, LARGURA_TELA, 90))
     pygame.draw.line(tela, (212, 175, 55), (0, 90), (LARGURA_TELA, 90), 1)
- 
+
     surf = fonte.render(nome_fase, True, (212, 175, 55))
     tela.blit(surf, (20, 12))
- 
+
     secs = max(0, int(tempo_restante))
     cor_tempo = (220, 60, 60) if tempo_restante < 30 else (255, 255, 255)
     surf_tempo = fonte.render(f"Tempo: {formatar_tempo(secs)}", True, cor_tempo)
     tela.blit(surf_tempo, (20, 55))
- 
+
     surf_erros = fonte.render(f"Erros: {erros}", True, (255, 255, 255))
     tela.blit(surf_erros, (180, 55))
- 
+
     if dica_ativa:
         surf_dica = fonte.render("[ MEMORIZE AS CARTAS! ]", True, (212, 175, 55))
         tela.blit(surf_dica, (LARGURA_TELA // 2 - surf_dica.get_width() // 2, 55))
- 
- 
+
+
 def _desenhar_narrativa(tela, fonte, narrativas):
     x = LARGURA_TELA - 200
     pygame.draw.rect(tela, (20, 20, 40), (x, 90, 200, ALTURA_TELA - 90))
     pygame.draw.line(tela, (212, 175, 55), (x, 90), (x, ALTURA_TELA), 1)
- 
+
     titulo = fonte.render("DESCOBERTAS:", True, (212, 175, 55))
     tela.blit(titulo, (x + 8, 100))
- 
+
     y = 122
     for frase in narrativas[-6:]:
         palavras = frase.split()
@@ -143,8 +143,8 @@ def _desenhar_narrativa(tela, fonte, narrativas):
             surf = fonte.render(linha.strip(), True, (255, 255, 255))
             tela.blit(surf, (x + 8, y))
             y += fonte.get_height() + 10
- 
- 
+
+
 def executar_jogo():
     """Ponto de entrada do jogo. Gerencia menu, fases e telas de resultado."""
     pygame.init()
@@ -186,7 +186,7 @@ def executar_jogo():
                         nome = tela_inserir_nome(tela, relogio)
                         salvar_entrada(nome, resultado["tempo_gasto"], resultado["erros"], fase_atual + 1)
                         proxima = tela_vitoria(tela, relogio, nome, resultado["tempo_gasto"], resultado["erros"], fase_atual, len(FASES))
-                        
+
                         if proxima == "proxima":
                             fase_atual = min(fase_atual + 1, len(FASES) - 1)
                         elif proxima == "ranking":
@@ -204,18 +204,18 @@ def executar_jogo():
                         detalhes_ativos = False
 
     pygame.quit()
- 
+
+
 def tela_introducao(tela, relogio, numero_fase):
     """
     Exibe a história do caso em múltiplas páginas antes de iniciar a fase.
     ENTER ou clique avança a página. Na última página começa o jogo.
     """
-    import pygame
     from src.fases import obter_fase
 
     dados_fase = obter_fase(numero_fase)
     introducao = dados_fase["introducao"]
-    paginas = introducao["paginas"]
+    paginas    = introducao["paginas"]
     pagina_atual = 0
 
     fonte_titulo = pygame.font.SysFont("serif", 24, bold=True)
@@ -231,8 +231,8 @@ def tela_introducao(tela, relogio, numero_fase):
         largura_q = LARGURA_TELA - margem_x * 2
         altura_q  = ALTURA_TELA  - margem_y * 2
 
-        pygame.draw.rect(tela, (42, 2, 8),       (margem_x, margem_y, largura_q, altura_q), border_radius=10)
-        pygame.draw.rect(tela, (212, 175, 55),   (margem_x, margem_y, largura_q, altura_q), width=2, border_radius=10)
+        pygame.draw.rect(tela, (42, 2, 8),     (margem_x, margem_y, largura_q, altura_q), border_radius=10)
+        pygame.draw.rect(tela, (212, 175, 55), (margem_x, margem_y, largura_q, altura_q), width=2, border_radius=10)
 
         surf_titulo = fonte_titulo.render(introducao["titulo"], True, (212, 175, 55))
         tela.blit(surf_titulo, (LARGURA_TELA // 2 - surf_titulo.get_width() // 2, margem_y + 22))
@@ -270,4 +270,4 @@ def tela_introducao(tela, relogio, numero_fase):
                 if eh_ultima:
                     return
                 else:
-                    pagina_atual += 1 
+                    pagina_atual += 1
