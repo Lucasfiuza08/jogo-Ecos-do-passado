@@ -70,7 +70,7 @@ def rodar_fase(tela, relogio, numero_fase):
                         _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
                         tempo_gasto = int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS) - tempo_restante)
                         return {"resultado": "vitoria", "tempo_gasto": tempo_gasto, "erros": erros}
- 
+    
         if dica_ativa:
             timer_dica += dt
             if timer_dica >= TEMPO_DICA_INICIAL:
