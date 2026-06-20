@@ -29,8 +29,10 @@ from src.telas import (
 from src.cartas import Tabuleiro
 from src.fases import obter_fase, FASES
 
-VOLUME_SOM_FASE = 0.25  # volume baixo do som ambiente durante a fase (0.0 a 1.0)
+VOLUME_SOM_FASE = 0.25  
 
+CAMINHO_SOM_MENU = "assets/sons/som_pagina_inicial.mp3"
+VOLUME_SOM_MENU  = 0.3 
 
 def rodar_fase(tela, relogio, numero_fase):
     """Executa uma fase completa do jogo de memória."""
@@ -49,8 +51,7 @@ def rodar_fase(tela, relogio, numero_fase):
     dica_ativa = True
     timer_dica = 0.0
     tabuleiro.revelar_todas()
-
-    # Toca o som ambiente da fase em loop, com volume baixo
+    
     caminho_som = dados_fase.get("som")
     if caminho_som:
         pygame.mixer.music.load(caminho_som)
@@ -100,7 +101,6 @@ def rodar_fase(tela, relogio, numero_fase):
 
         return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
     finally:
-        # Garante que o som pare ao sair da fase, seja por vitória, derrota ou ESC
         if caminho_som and pygame.mixer.get_init():
             pygame.mixer.music.stop()
 
@@ -159,6 +159,21 @@ def _desenhar_narrativa(tela, fonte, narrativas):
             y += fonte.get_height() + 10
 
 
+def _tocar_som_menu():
+    """Toca o som da página inicial em loop, se o arquivo existir."""
+    try:
+        pygame.mixer.music.load(CAMINHO_SOM_MENU)
+        pygame.mixer.music.set_volume(VOLUME_SOM_MENU)
+        pygame.mixer.music.play(-1)
+    except pygame.error:
+        pass
+
+
+def _parar_som_menu():
+    if pygame.mixer.get_init():
+        pygame.mixer.music.stop()
+
+
 def executar_jogo():
     """Ponto de entrada do jogo. Gerencia menu, fases e telas de resultado."""
     pygame.init()
@@ -167,7 +182,9 @@ def executar_jogo():
     relogio = pygame.time.Clock()
 
     while True:
+        _tocar_som_menu()
         escolha = tela_menu(tela, relogio)
+        _parar_som_menu()
 
         if escolha == "sair":
             break
@@ -182,6 +199,9 @@ def executar_jogo():
             if fase_atual == "voltar":
                 selecionando_fase = False
                 continue
+            if fase_atual == "sair":
+                pygame.quit()
+                exit()
 
             detalhes_ativos = True
             while detalhes_ativos:
@@ -189,6 +209,10 @@ def executar_jogo():
 
                 if acao == "voltar":
                     detalhes_ativos = False
+
+                elif acao == "sair":
+                    pygame.quit()
+                    exit()
 
                 elif acao == "ranking":
                     tela_ranking(tela, relogio)

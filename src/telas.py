@@ -47,7 +47,6 @@ def tela_menu(tela, relogio):
     fonte_media   = pygame.font.SysFont("serif", 24)
     fonte_pequena = pygame.font.SysFont("serif", 17)
 
-    # Carrega o fundo uma única vez
     caminho_bg = os.path.join("assets", "imagens", "tela_fundo.png")
     try:
         bg = pygame.image.load(caminho_bg).convert()
@@ -333,8 +332,7 @@ def tela_selecao_fase(tela, relogio):
 
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
-                pygame.quit()
-                exit()
+                return "sair"
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_UP:
                     selecionado = (selecionado - 1) % len(opcoes)
@@ -373,8 +371,7 @@ def tela_detalhes_fase(tela, relogio, numero_fase):
 
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
-                pygame.quit()
-                exit()
+                return "sair"
             if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_UP:
                     selecionado = (selecionado - 1) % len(opcoes)
