@@ -61,7 +61,6 @@ def tela_menu(tela, relogio):
 
     opcoes = [
         ("JOGAR",   "jogar"),
-        ("RANKING", "ranking"),
         ("SAIR",    "sair"),
     ]
 
