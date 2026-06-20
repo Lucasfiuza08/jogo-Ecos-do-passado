@@ -1,7 +1,6 @@
 import pygame
 import random
 
-# Cores
 CINZA = (140, 130, 120)
 BEGE = (220, 210, 190)
 VERDE = (80, 160, 80)
@@ -10,9 +9,22 @@ PRETO = (0, 0, 0)
 BRANCO = (255, 255, 255)
 MARROM = (50, 40, 30)
 
-# Tamanho das cartas
 LARGURA_CARTA = 120
 ALTURA_CARTA = 100
+
+CAMINHO_SOM_VIRAR_CARTA = "assets/sons/som_ao_virar_carta.mp3"
+_som_virar_carta = None
+
+
+def _obter_som_virar_carta():
+    """Carrega o som de virar carta uma única vez (lazy load)."""
+    global _som_virar_carta
+    if _som_virar_carta is None:
+        try:
+            _som_virar_carta = pygame.mixer.Sound(CAMINHO_SOM_VIRAR_CARTA)
+        except pygame.error:
+            _som_virar_carta = False  
+    return _som_virar_carta
 
 
 class Carta:
@@ -28,7 +40,6 @@ class Carta:
         self.erro = False
 
     def desenhar(self, tela, fonte):
-        # escolhe a cor de fundo dependendo do estado
         if self.combinada:
             cor = VERDE
         elif self.erro:
@@ -69,6 +80,9 @@ class Carta:
     def virar(self):
         if not self.combinada:
             self.virada = True
+            som = _obter_som_virar_carta()
+            if som:
+                som.play()
 
     def esconder(self):
         self.virada = False

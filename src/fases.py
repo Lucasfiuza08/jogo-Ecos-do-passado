@@ -1,6 +1,7 @@
 FASE_1 = {
     "nome": "Caso 01 — A Mansão Blackwood",
     "tempo": 220,
+    "som": "assets/sons/som_dentro_fase.mp3",
     "introducao": {
         "titulo": "Caso 01 — A Mansão Blackwood",
         "paginas": [
@@ -67,6 +68,7 @@ FASE_1 = {
 FASE_2 = {
     "nome": "Caso 02 — O Trem da Meia-Noite",
     "tempo": 240,
+    "som": "assets/sons/som_dentro_fase.mp3",
     "introducao": {
         "titulo": "Caso 02 — O Trem da Meia-Noite",
         "paginas": [
