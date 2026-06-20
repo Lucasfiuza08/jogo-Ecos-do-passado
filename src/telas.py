@@ -353,9 +353,28 @@ def tela_detalhes_fase(tela, relogio, numero_fase):
     selecionado = 0
     opcoes      = ["Jogar Fase", "Ver Ranking", "Voltar"]
 
+    # Carrega o fundo correspondente à fase escolhida.
+    # Arquivos esperados em assets/imagens/: imagem_fase1.png, imagem_fase2.png, imagem_fase3.png
+    nome_arquivo_bg = f"imagem_fase{numero_fase + 1}.png"
+    caminho_bg = os.path.join("assets", "imagens", nome_arquivo_bg)
+    try:
+        bg = pygame.image.load(caminho_bg).convert()
+        bg = pygame.transform.scale(bg, (LARGURA_TELA, ALTURA_TELA))
+    except Exception:
+        bg = None
+
+    # Overlay escuro para o texto/botões ficarem legíveis sobre a imagem
+    overlay = pygame.Surface((LARGURA_TELA, ALTURA_TELA), pygame.SRCALPHA)
+    overlay.fill((0, 0, 0, 130))
+
     while True:
         relogio.tick(FPS)
-        tela.fill((74, 4, 12))
+
+        if bg:
+            tela.blit(bg, (0, 0))
+            tela.blit(overlay, (0, 0))
+        else:
+            tela.fill((74, 4, 12))
 
         titulo = fonte_titulo.render(nome_fase, True, (212, 175, 55))
         tela.blit(titulo, (LARGURA_TELA // 2 - titulo.get_width() // 2, 80))
