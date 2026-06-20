@@ -29,6 +29,10 @@ from src.telas import (
 from src.cartas import Tabuleiro
 from src.fases import obter_fase, FASES
 
+VOLUME_SOM_FASE = 0.25  
+
+CAMINHO_SOM_MENU = "assets/sons/som_pagina_inicial.mp3"
+VOLUME_SOM_MENU  = 0.3 
 
 def rodar_fase(tela, relogio, numero_fase):
     """Executa uma fase completa do jogo de memória."""
@@ -47,48 +51,58 @@ def rodar_fase(tela, relogio, numero_fase):
     dica_ativa = True
     timer_dica = 0.0
     tabuleiro.revelar_todas()
+    
+    caminho_som = dados_fase.get("som")
+    if caminho_som:
+        pygame.mixer.music.load(caminho_som)
+        pygame.mixer.music.set_volume(VOLUME_SOM_FASE)
+        pygame.mixer.music.play(-1)
 
-    rodando = True
-    while rodando:
-        dt = relogio.tick(FPS) / 1000.0
+    try:
+        rodando = True
+        while rodando:
+            dt = relogio.tick(FPS) / 1000.0
 
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                pygame.quit()
-                exit()
-            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
-                return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
-            if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-                if not dica_ativa:
-                    resultado = tabuleiro.processar_clique(evento.pos)
-                    if resultado == "erro":
-                        erros += 1
-                        tempo_restante -= PENALIDADE_ERRO
-                    elif resultado == "acerto":
-                        _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
-                    elif resultado == "fase_completa":
-                        _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
-                        tempo_gasto = int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS) - tempo_restante)
-                        return {"resultado": "vitoria", "tempo_gasto": tempo_gasto, "erros": erros}
+            for evento in pygame.event.get():
+                if evento.type == pygame.QUIT:
+                    pygame.quit()
+                    exit()
+                if evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+                    return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
+                if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+                    if not dica_ativa:
+                        resultado = tabuleiro.processar_clique(evento.pos)
+                        if resultado == "erro":
+                            erros += 1
+                            tempo_restante -= PENALIDADE_ERRO
+                        elif resultado == "acerto":
+                            _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
+                        elif resultado == "fase_completa":
+                            _adicionar_narrativa(tabuleiro, dados_fase["pares"], narrativas)
+                            tempo_gasto = int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS) - tempo_restante)
+                            return {"resultado": "vitoria", "tempo_gasto": tempo_gasto, "erros": erros}
 
-        if dica_ativa:
-            timer_dica += dt
-            if timer_dica >= TEMPO_DICA_INICIAL:
-                dica_ativa = False
-                tabuleiro.esconder_todas()
-        else:
-            tempo_restante -= dt
-            tabuleiro.atualizar(dt, 1.0)
-            if tempo_restante <= 0:
-                return {"resultado": "derrota", "tempo_gasto": int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS)), "erros": erros}
+            if dica_ativa:
+                timer_dica += dt
+                if timer_dica >= TEMPO_DICA_INICIAL:
+                    dica_ativa = False
+                    tabuleiro.esconder_todas()
+            else:
+                tempo_restante -= dt
+                tabuleiro.atualizar(dt, 1.0)
+                if tempo_restante <= 0:
+                    return {"resultado": "derrota", "tempo_gasto": int(dados_fase.get("tempo", TEMPO_FASE_SEGUNDOS)), "erros": erros}
 
-        tela.fill((74, 4, 12))
-        _desenhar_hud(tela, fonte_hud, dados_fase["nome"], tempo_restante, erros, dica_ativa)
-        tabuleiro.desenhar(tela, fonte_carta)
-        _desenhar_narrativa(tela, fonte_narr, narrativas)
-        pygame.display.flip()
+            tela.fill((74, 4, 12))
+            _desenhar_hud(tela, fonte_hud, dados_fase["nome"], tempo_restante, erros, dica_ativa)
+            tabuleiro.desenhar(tela, fonte_carta)
+            _desenhar_narrativa(tela, fonte_narr, narrativas)
+            pygame.display.flip()
 
-    return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
+        return {"resultado": "sair", "tempo_gasto": 0, "erros": erros}
+    finally:
+        if caminho_som and pygame.mixer.get_init():
+            pygame.mixer.music.stop()
 
 
 def _adicionar_narrativa(tabuleiro, pares, narrativas):
@@ -145,6 +159,21 @@ def _desenhar_narrativa(tela, fonte, narrativas):
             y += fonte.get_height() + 10
 
 
+def _tocar_som_menu():
+    """Toca o som da página inicial em loop, se o arquivo existir."""
+    try:
+        pygame.mixer.music.load(CAMINHO_SOM_MENU)
+        pygame.mixer.music.set_volume(VOLUME_SOM_MENU)
+        pygame.mixer.music.play(-1)
+    except pygame.error:
+        pass
+
+
+def _parar_som_menu():
+    if pygame.mixer.get_init():
+        pygame.mixer.music.stop()
+
+
 def executar_jogo():
     """Ponto de entrada do jogo. Gerencia menu, fases e telas de resultado."""
     pygame.init()
@@ -153,7 +182,9 @@ def executar_jogo():
     relogio = pygame.time.Clock()
 
     while True:
+        _tocar_som_menu()
         escolha = tela_menu(tela, relogio)
+        _parar_som_menu()
 
         if escolha == "sair":
             break
@@ -168,6 +199,9 @@ def executar_jogo():
             if fase_atual == "voltar":
                 selecionando_fase = False
                 continue
+            if fase_atual == "sair":
+                pygame.quit()
+                exit()
 
             detalhes_ativos = True
             while detalhes_ativos:
@@ -175,6 +209,10 @@ def executar_jogo():
 
                 if acao == "voltar":
                     detalhes_ativos = False
+
+                elif acao == "sair":
+                    pygame.quit()
+                    exit()
 
                 elif acao == "ranking":
                     tela_ranking(tela, relogio)
